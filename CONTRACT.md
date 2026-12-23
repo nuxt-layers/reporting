@@ -278,13 +278,15 @@ interface StoragePort {                     // adapter over storageFor('reportin
 }
 interface StorageScope { caller: ReportingCaller; tenantId: Id; groupId: Id }
 interface ChannelPort {
-  dispatch(message: { deliveryId: Id; attempt: number; recipientSubjectId: Id; linkPath?: string
-    attachmentRef?: Ref; expiresAt: Instant; deadline: Instant }):
+  dispatch(message: { deliveryId: Id; attempt: number; recipient: DeliveryRecipient; linkPath?: string
+    attachment?: DeliveryContent; dataset?: DeliveryContent; expiresAt: Instant; deadline: Instant }):
     Promise<{ status: 'accepted' | 'sent' | 'delivered' | 'refused' | 'unknown'; providerRef?: string; transient?: boolean }>
   status(deliveryId: Id): Promise<{ status: 'accepted' | 'sent' | 'delivered' | 'refused' | 'unknown' }>
   duplicateSafe: boolean
   withdraw?(deliveryId: Id): Promise<{ status: 'withdrawn' | 'irretrievable' | 'unknown' }>
 }
+type DeliveryRecipient = { subjectId: Id } | { destinationRef: Ref }   // destination: approved-integration only
+interface DeliveryContent { mediaType: string; size: number; sha256: string; schemaVersion?: string; body: AsyncIterable<Uint8Array> }
 interface EventTransportPort { publish(event: ReportingEvent): Promise<{ status: 'accepted' | 'rejected' | 'unknown'; receipt?: string }> }
 interface SearchPort { upsert(entry: { ref: Ref; title: string; description: string; state: string; scope: Scope }): Promise<void>; remove(ref: Ref): Promise<void> }
 interface CachePort { get(key: string): Promise<Uint8Array | null>; set(key: string, value: Uint8Array, ttlSeconds: number): Promise<void>; invalidate(tag: string): Promise<void> }
@@ -435,7 +437,7 @@ interface Recurrence { frequency: 'once' | 'daily' | 'weekly' | 'monthly'; inter
   zone: string; localTime: string                                                           // HH:MM
   weekdays?: (1 | 2 | 3 | 4 | 5 | 6 | 7)[]; monthDay?: number | 'last'                      // ISO days; 1–28 or last
   runAt?: Instant; startsAt: Instant; endsAt?: Instant }
-type RecipientRule = { subjectIds: Id[] } | { groupRef: Ref }
+type RecipientRule = { subjectIds: Id[] } | { groupRef: Ref } | { destinationRefs: Ref[] }
 type PlanState = 'draft' | 'validated' | 'active' | 'paused' | 'expired' | 'revoked' | 'retired'
 interface PlanInput { mode: 'compute' | 'distribute-once' | 'distribute-recurring'; definitionId: Id; definitionRevision: Revision
   parameters: Record<Id, TypedValue | TypedValue[]>; purpose: string; recurrence: Recurrence
@@ -447,7 +449,7 @@ type OccurrenceState = 'due' | 'running' | 'completed' | 'partial' | 'failed' | 
 interface Occurrence extends Aggregate { planId: Id; planRevision: Revision; scheduledInstant: Instant
   startedAt?: Instant; endedAt?: Instant; runId?: Id; state: OccurrenceState; reason?: string }
 type DeliveryState = 'queued' | 'accepted' | 'sent' | 'delivered' | 'failed' | 'unknown' | 'revoked'
-interface Delivery extends Aggregate { occurrenceId: Id; recipientSubjectId: Id; channel: string; state: DeliveryState
+interface Delivery extends Aggregate { occurrenceId: Id; recipient: DeliveryRecipient; channel: string; state: DeliveryState
   grantExpiresAt?: Instant; attempts: { number: number; startedAt: Instant; providerRef?: string; nextEligibleAt?: Instant
     certainty: Outcome<unknown>['certainty'] }[] }          // never raw addresses
 
@@ -763,7 +765,7 @@ Computation plans resolve no recipient and send nothing. Distribution revalidate
 
 **Sensitive** means personal, confidential, restricted, small-cohort or unknown classification (unknown cannot be released). **External** means outside the tenant-controlled in-app boundary. Sensitive or external release needs independent authorised review through a procedure established by governed policy; where policy confirms no procedure, other authorised actions proceed directly, but this safeguard cannot be switched off by a setting. Approval binds plan revision, recipient rule, purpose, parameters, source and definition revisions, channel and expiry, lasts at most 30 days, and self-approval and replay are refused. Plans last at most 90 days.
 
-Immediately before each send, time, delegation, standing, source disclosure, privacy and holds, suppression, policy and evidence are rechecked. The default is a recipient-bound in-app link with a 15-minute grant (at most 60, never beyond result or plan validity); a link alone is not authority. An attachment needs explicit non-recallable release permission. A delivery has a stable identity and numbered attempts; known transient non-acceptance retries after 1 and 5 minutes, at most 3 attempts in total; unknown custody is queried or repeated only if the channel is duplicate-safe, otherwise held. Acceptance is not delivery or reading. Revocation stops new dispatch and grants and requests withdrawal; released copies cannot be recalled.
+Immediately before each send, time, delegation, standing, source disclosure, privacy and holds, suppression, policy and evidence are rechecked. The default is a recipient-bound in-app link with a 15-minute grant (at most 60, never beyond result or plan validity); a link alone is not authority. An attachment needs explicit non-recallable release permission. External BI is a one-off or recurring plan on `approved-integration` with destinations the integration provider has approved, never an arbitrary endpoint; it sends only the minimised, schema-versioned dataset, and withdrawal is reconciled by the provider, with irretrievable copies identified. A delivery has a stable identity and numbered attempts; known transient non-acceptance retries after 1 and 5 minutes, at most 3 attempts in total; unknown custody is queried or repeated only if the channel is duplicate-safe, otherwise held. Acceptance is not delivery or reading. Revocation stops new dispatch and grants and requests withdrawal; released copies cannot be recalled.
 
 ### Exports and portability
 
@@ -772,6 +774,8 @@ CSV is UTF-8 with a stable header, RFC 4180 quoting, canonical decimals and expl
 ### Retention, disposition and recovery
 
 Definitions, plans, saved views, run and delivery state, metadata, dispositions and outbox are durable records; facts, results and caches are derived. Results and exports expire after their retention; content is restricted at the due time and deleted within 24 hours, or sooner where law requires; blocked or unknown disposal is reported. A lawful hold restricts access and prevents deletion only for its scope and period; erasure and restriction take precedence over reproducibility. Corrections, restrictions and withdrawals invalidate derived records, and current source access is verified before every release even if notices are late. Unresolved gaps rebuild from a consistent snapshot. Restore target is 4 hours with backup point at most 15 minutes old; restored data is reconciled against sources and outbox before release, and restore never resurrects a revoked grant. Membership or standing changes, group or tenant closure and ownership transfer restrict affected views, plans, work, caches and results at the next protected boundary.
+
+Maintenance handlers use a stable task and cutoff identity, pages of at most 200, revision fencing and idempotent checkpoints; outbox retries are at most 3 per pass and pending records are kept.
 
 On shutdown: stop admission, checkpoint within 30 seconds, release resources and recover without duplicate dispatch. Migrations preserve public compatibility, immutable history and active claims.
 
