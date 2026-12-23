@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "artefact": "reporting",
+  "requirements": [
+    {
+      "id": "application-postgresql",
+      "kind": "database",
+      "port": "database",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18; pg-compatible pool; schema reporting; separate migration and runtime roles; recovery point at most 15 minutes and recovery time at most 4 hours",
+      "optional": false,
+      "failureBehavior": "No in-memory substitute; operations answer store-unavailable and no result is released until custody is established."
+    },
+    {
+      "id": "host-utc-assurance",
+      "kind": "utc-synchronisation",
+      "port": "timeAssurance",
+      "contract": "CONTRACT.md",
+      "compatibility": "Qualified UTC evidence observed within 60 seconds with stated error at most 1 second; host-supplied, with no direct time-protocol client",
+      "optional": false,
+      "failureBehavior": "Protected release, activation, expiry and accountable capture are refused with time-unverified; drafting and validation continue."
+    },
+    {
+      "id": "retained-export-storage",
+      "kind": "object-storage",
+      "port": "storage",
+      "contract": "CONTRACT.md",
+      "compatibility": "Installation and tenant scoped private object custody through the Storage service contract, with size and SHA-256 verification and deletion",
+      "optional": true,
+      "failureBehavior": "Retained exports are refused; nothing falls back to local disk.",
+      "absenceBehavior": "Exports are streamed as CSV or JSON only."
+    },
+    {
+      "id": "https-ingress",
+      "kind": "https-ingress",
+      "port": "createReportingHandler",
+      "contract": "CONTRACT.md",
+      "compatibility": "HTTPS termination for the /api/reporting/v1 routes and screens, preserving origin for CSRF protection",
+      "optional": true,
+      "failureBehavior": "Clients cannot reach the HTTP surface; no plain-text exposure.",
+      "absenceBehavior": "Server-side service use only; no HTTP or screens."
+    }
+  ]
+}
