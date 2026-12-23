@@ -936,3 +936,14 @@ Acceptance follows the four gates of the development protocol. G2 (this contract
 - screens through real operations, WCAG 2.2 AA manual and automated, complete `en-GB` messages and help.
 
 G4 requires a representative host with real source operations and corrections, optional provider failure, real evidence and delivery where selected, acyclic dependencies, accepted provider versions and the applicable infrastructure gates, and compatible upgrade without private host changes.
+
+## Files compatibility 2 — Reporting-owned migration facet
+
+Reporting's published legacy StoragePort is retained for pinned legacy consumers, not a conforming v2 implementation. Select the versioned v2 facet for any target rebuild. No host domain logic; Reporting owns the binding, source record and finality, Storage owns bytes. Use the public Storage contracts (type-only); no runtime private import.
+
+```ts
+type ReportingFilesV2 = Pick<import('@nuxt-layers/storage/contracts').StorageService,
+ 'put'|'get'|'head'|'remove'|'release'|'operationStatus'|'disposalStatus'>
+```
+
+Inject storageFor('reporting') as ReportingFilesV2 in target composition in place of legacy StoragePort; the host binds the handle only. Reporting prepares exact verified Scope/Context under its own source authority (data region from deployment, group from record, installation from trusted caller); use private UploadFacts exact expected size/digest/type, all applicable current allowances, stable command sourceRef and idempotencyKey derived from durable export identity and revision. Persist command identity before effect. Only confirmed ObjectFacts.ref establishes custody; commit export record only after confirmed verified result. Accepted/pending/unknown retain operationId, do not mark export ready or create another intent. Lost reply is resolved by command identity lookup; after confirmed custody failed source commit use release with same original operation and current disposal instruction. get/head map only confirmed value and complete coverage to readable facts, confirmed absence only to absent; refused/unknown/partial remain qualified failure. Do not expose raw locators or grant URLs. For removal obtain current authority/disposal/hold outcome and expected revision; retain operation id and qualified stage evidence until actual required effects confirmed. Refused/unknown keep reference fenced and status explicit; no claim of complete erasure from live removal. A resumed command revalidates authority before result disclosure or effect. This is an additive versioned target alternative, not an incompatible replacement for legacy StoragePort. Existing Reporting scope/security/retention/acceptance remain.
