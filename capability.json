@@ -1,0 +1,382 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/reporting",
+  "version": "0.0.0",
+  "classification": "platform",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "Reporting",
+      "contractVersion": "1",
+      "interfaces": [
+        "report-definition",
+        "report-execution",
+        "report-query",
+        "report-saved-views",
+        "report-export",
+        "report-schedule",
+        "report-distribution",
+        "report-source",
+        "report-events",
+        "report-task-handlers",
+        "report-status",
+        "report-operational-summary",
+        "report-maintenance",
+        "report-errors",
+        "report-policy-facts",
+        "report-http",
+        "report-presentation",
+        "help-resources",
+        "internationalisation-resources"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "Authentication",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "authentication-assertion"
+      ],
+      "purpose": "Verified caller and assurance through resolveCaller."
+    },
+    {
+      "capability": "Identity",
+      "contractVersion": "^2",
+      "optional": false,
+      "interfaces": [
+        "standing-query"
+      ],
+      "purpose": "Standing, context and bounded group recipients."
+    },
+    {
+      "capability": "Authorisation",
+      "contractVersion": "^5",
+      "optional": false,
+      "interfaces": [
+        "access-decision"
+      ],
+      "purpose": "Access decisions and permission registration."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "purpose": "Server time, civil time and arithmetic."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe error catalogue and projection."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Bounded diagnostics."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Accountable evidence custody."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Health and performance signals."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Applicable disclosure, erasure and retention constraints."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint"
+      ],
+      "purpose": "Applicable constraints and holds."
+    },
+    {
+      "capability": "Policy",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Governed decisions where policy applies."
+    },
+    {
+      "capability": "Subscription",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Applicable entitlement."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "effective-settings"
+      ],
+      "purpose": "Managed settings."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Deferred, scheduled and maintenance triggers."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^1",
+      "optional": true,
+      "purpose": "External event transport."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome"
+      ],
+      "purpose": "Verified procedure completion."
+    },
+    {
+      "capability": "Export",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "render-document",
+        "generate-file",
+        "discover-files"
+      ],
+      "purpose": "Document formats."
+    },
+    {
+      "capability": "RichText",
+      "contractVersion": "^1",
+      "optional": true,
+      "purpose": "Safe formatted content in documents."
+    },
+    {
+      "capability": "StorageService",
+      "contractVersion": "^1",
+      "optional": true,
+      "purpose": "Retained export bytes."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Delivery channel."
+    },
+    {
+      "capability": "Mailer",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "mail-dispatch"
+      ],
+      "purpose": "Email channel."
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "purpose": "Approved external delivery."
+    },
+    {
+      "capability": "Search",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "search-query"
+      ],
+      "purpose": "Catalogue discovery."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Screens."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Theme for screens."
+    },
+    {
+      "capability": "Caching",
+      "contractVersion": "^1",
+      "optional": true,
+      "purpose": "Eligible result acceleration."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./contracts",
+    "./http",
+    "./testing",
+    "./nuxt"
+  ],
+  "ports": [
+    {
+      "port": "database",
+      "optional": false,
+      "purpose": "Scoped PostgreSQL runtime pool; migration uses a separate pool."
+    },
+    {
+      "port": "settings",
+      "optional": false,
+      "purpose": "Static values or a managed resolver."
+    },
+    {
+      "port": "resolveCaller",
+      "optional": false,
+      "purpose": "Verified person or service caller."
+    },
+    {
+      "port": "access",
+      "optional": false,
+      "purpose": "Access decisions, failing closed."
+    },
+    {
+      "port": "directory",
+      "optional": false,
+      "purpose": "Standing, context and group recipients."
+    },
+    {
+      "port": "clock",
+      "optional": false,
+      "purpose": "Server clock instance."
+    },
+    {
+      "port": "timeAssurance",
+      "optional": false,
+      "purpose": "Qualified UTC evidence for protected operations."
+    },
+    {
+      "port": "diagnostics",
+      "optional": false,
+      "purpose": "Diagnostic intake."
+    },
+    {
+      "port": "audit",
+      "optional": false,
+      "purpose": "Evidence intake."
+    },
+    {
+      "port": "sources",
+      "optional": false,
+      "purpose": "Report sources; a selected binding is needed to run."
+    },
+    {
+      "port": "scheduler",
+      "optional": true,
+      "purpose": "Deferred, scheduled and unattended maintenance."
+    },
+    {
+      "port": "workflow",
+      "optional": true,
+      "purpose": "Procedure completion."
+    },
+    {
+      "port": "policy",
+      "optional": true,
+      "purpose": "Governance."
+    },
+    {
+      "port": "constraints",
+      "optional": true,
+      "purpose": "Privacy and legal constraints."
+    },
+    {
+      "port": "entitlement",
+      "optional": true,
+      "purpose": "Entitlement."
+    },
+    {
+      "port": "exporter",
+      "optional": true,
+      "purpose": "Document rendering."
+    },
+    {
+      "port": "storage",
+      "optional": true,
+      "purpose": "Retained export bytes."
+    },
+    {
+      "port": "channels",
+      "optional": true,
+      "purpose": "Delivery channels."
+    },
+    {
+      "port": "events",
+      "optional": true,
+      "purpose": "Event transport."
+    },
+    {
+      "port": "search",
+      "optional": true,
+      "purpose": "Catalogue discovery."
+    },
+    {
+      "port": "cache",
+      "optional": true,
+      "purpose": "Result cache."
+    },
+    {
+      "port": "signals",
+      "optional": true,
+      "purpose": "Operational signals."
+    }
+  ],
+  "providesPorts": [
+    {
+      "port": "ReportSource",
+      "optional": true,
+      "purpose": "Implemented by source owners to publish report projections."
+    }
+  ],
+  "integration": {
+    "contract": "CONTRACT.md is the target contract; nothing is implemented or released.",
+    "composition": "The host passes ports to composeReporting; see CONTRACT.md.",
+    "persistence": "Reporting owns the reporting schema (ADR-0002)."
+  }
+}
