@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "reporting",
+  "name": "Reporting",
+  "description": "Owns report definitions, execution, derived datasets, provenance, schedules, scoped distribution and export status, not source transactions.",
+  "kind": "capability",
+  "subtype": "service",
+  "classification": "platform",
+  "ownership": "domain",
+  "designRecord": "docs/capabilities/reporting/capability-record.md",
+  "provides": [
+    {
+      "id": "report-definition",
+      "type": "service",
+      "description": "Authorised template and definition lifecycle, including validation and transient preview."
+    },
+    {
+      "id": "report-execution",
+      "type": "service",
+      "description": "Bounded run, refresh, cancellation and durable execution outcomes."
+    },
+    {
+      "id": "report-query",
+      "type": "service",
+      "description": "Authorised catalogue, status and qualified result queries."
+    },
+    {
+      "id": "report-schedule",
+      "type": "service",
+      "description": "Computation-only and distribution-trigger schedules."
+    },
+    {
+      "id": "report-distribution",
+      "type": "service",
+      "description": "Revision-bound, governed distribution plans and recipient outcomes."
+    },
+    {
+      "id": "report-source",
+      "type": "port",
+      "description": "Authorised source contributions and qualified snapshot/batch requests."
+    },
+    {
+      "id": "report-export",
+      "type": "service",
+      "description": "Derived interchange, formatted output and independently authorised export lifecycle."
+    },
+    {
+      "id": "report-events",
+      "type": "event",
+      "description": "Committed Reporting events, source-change intake and outbox relay."
+    },
+    {
+      "id": "report-task-handlers",
+      "type": "port",
+      "description": "Trusted durable run and schedule occurrence handlers."
+    },
+    {
+      "id": "report-status",
+      "type": "query",
+      "description": "Scoped readiness, reconciliation and disposition outcomes."
+    },
+    {
+      "id": "report-errors",
+      "type": "errors",
+      "description": "Source-owned error catalogue and safe result semantics."
+    },
+    {
+      "id": "report-policy-facts",
+      "type": "data",
+      "description": "Reporting policy definitions, typed facts and admissible outcomes."
+    },
+    {
+      "id": "report-presentation",
+      "type": "presentation",
+      "description": "Optional authorised screens and embeddable result components."
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Native Reporting help contribution."
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Reporting message catalogue contribution."
+    },
+    {
+      "id": "report-saved-views",
+      "type": "service",
+      "description": "Scoped personal saved views and independent dashboard report references."
+    },
+    {
+      "id": "report-operational-summary",
+      "type": "query",
+      "description": "Qualified Reporting-owned operational metrics and derived export."
+    },
+    {
+      "id": "report-maintenance",
+      "type": "command",
+      "description": "Bounded owner-local maintenance, recovery and qualified lifecycle outcomes."
+    },
+    {
+      "id": "report-http",
+      "type": "http-api",
+      "description": "Versioned HTTP mapping of authorised Reporting typed operations."
+    }
+  ],
+  "requires": [
+    {
+      "id": "authentication",
+      "optional": false,
+      "rationale": "Trusted principal and service assurance.",
+      "scope": "Core caller assurance",
+      "interface": "authentication-assertion"
+    },
+    {
+      "id": "identity",
+      "optional": false,
+      "rationale": "Establish current standing and scoped recipient relationships.",
+      "scope": "Core standing and tenant/group scope",
+      "interface": "standing-query"
+    },
+    {
+      "id": "authorisation",
+      "optional": false,
+      "rationale": "Independent resource and action decisions.",
+      "scope": "Core access",
+      "interface": "access-decision"
+    },
+    {
+      "id": "clock",
+      "optional": false,
+      "rationale": "Interpret effective time, periods, provenance and expiry.",
+      "scope": "Core time and periods"
+    },
+    {
+      "id": "error-normalisation",
+      "optional": false,
+      "rationale": "Use designated source-owned error catalogue and safe projection.",
+      "scope": "Core safe error projection",
+      "interface": "normalise-error"
+    },
+    {
+      "id": "logging",
+      "optional": false,
+      "rationale": "Publish Reporting-owned diagnostic facts; runtime delivery failure is qualified.",
+      "scope": "Operational diagnostic composition",
+      "interface": "diagnostic-intake"
+    },
+    {
+      "id": "audit",
+      "optional": false,
+      "rationale": "Independent custody for report publication, protected access and release, with required capture and recovery.",
+      "scope": "Operational accountable evidence",
+      "interface": "evidence-intake"
+    },
+    {
+      "id": "observability",
+      "optional": true,
+      "rationale": "Publish measurements and traces.",
+      "scope": "Selected operational telemetry",
+      "interface": "signal-intake",
+      "absenceMode": "Selected telemetry is unavailable; preserve qualified operational status."
+    },
+    {
+      "id": "privacy",
+      "optional": true,
+      "rationale": "Source and recipient disclosure, rights and retention.",
+      "scope": "Applicable privacy constraints",
+      "absenceMode": "Only operations with established non-applicability may proceed."
+    },
+    {
+      "id": "legal-compliance",
+      "optional": true,
+      "rationale": "Qualified legal and preservation requirements.",
+      "scope": "Applicable legal constraints",
+      "interface": "qualified-constraint",
+      "absenceMode": "Refuse affected operation if required constraints unavailable."
+    },
+    {
+      "id": "subscription",
+      "optional": true,
+      "rationale": "Consume authorised allowance/entitlement facts, not access grants.",
+      "scope": "Applicable commercial entitlement",
+      "absenceMode": "No paid-entitlement-dependent operation without established entitlement."
+    },
+    {
+      "id": "configuration",
+      "optional": true,
+      "rationale": "Effective validated settings.",
+      "scope": "Selected governed runtime settings",
+      "interface": "effective-settings",
+      "absenceMode": "Validated host deployment settings for modes not requiring runtime Configuration."
+    },
+    {
+      "id": "scheduler",
+      "optional": true,
+      "rationale": "Durable task/occurrence registration and dispatch.",
+      "scope": "Enabled deferred and scheduled execution",
+      "absenceMode": "Bounded immediate mode only; refuse deferred/scheduled work."
+    },
+    {
+      "id": "message-queue",
+      "optional": true,
+      "rationale": "Committed event exchange.",
+      "scope": "Selected cross-owner durable transport",
+      "absenceMode": "Direct source reads and explicit refresh remain; no promised transport without provider."
+    },
+    {
+      "id": "workflow",
+      "optional": true,
+      "rationale": "Independently verifiable completion.",
+      "scope": "Applicable governed procedure",
+      "interface": "approval-outcome",
+      "absenceMode": "Operations with confirmed absence of a procedure only."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "rationale": "Render authorised document representation.",
+      "scope": "Formatted document output",
+      "interface": "render-document",
+      "absenceMode": "No formatted documents; native derived CSV/JSON remain."
+    },
+    {
+      "id": "rich-text",
+      "optional": true,
+      "rationale": "Canonical safe content tree.",
+      "scope": "Formatted document content",
+      "absenceMode": "No formatted document output."
+    },
+    {
+      "id": "storage",
+      "optional": true,
+      "rationale": "Scoped file storage and technical custody.",
+      "scope": "Retained report bytes",
+      "absenceMode": "No retained exports; permitted streaming remains."
+    },
+    {
+      "id": "notifications",
+      "optional": true,
+      "rationale": "Notification routing and delivery status.",
+      "scope": "Selected notification channel",
+      "absenceMode": "Notification channel disabled."
+    },
+    {
+      "id": "mailer",
+      "optional": true,
+      "rationale": "Qualified outbound transport outcomes.",
+      "scope": "Selected email channel",
+      "interface": "mail-dispatch",
+      "absenceMode": "Email channel disabled."
+    },
+    {
+      "id": "integrations",
+      "optional": true,
+      "rationale": "Provider-neutral integration and reconciliation.",
+      "scope": "Selected external BI/provider integration",
+      "absenceMode": "Native reporting without external integration."
+    },
+    {
+      "id": "search",
+      "optional": true,
+      "rationale": "Search query contract, not authoritative reporting facts.",
+      "scope": "Selected reusable free-text discovery",
+      "interface": "search-query",
+      "absenceMode": "Exact lookup and structured filters remain."
+    },
+    {
+      "id": "ui",
+      "optional": true,
+      "rationale": "Accessible shared components.",
+      "scope": "Enabled presentation",
+      "interface": "component-library",
+      "absenceMode": "Headless core remains."
+    },
+    {
+      "id": "theme-manager",
+      "optional": true,
+      "rationale": "Effective theme semantics.",
+      "scope": "Enabled presentation",
+      "interface": "effective-theme",
+      "absenceMode": "Headless core remains."
+    },
+    {
+      "id": "caching",
+      "optional": true,
+      "rationale": "Shared eligible derived cache acceleration, not authoritative result storage.",
+      "scope": "Selected cache acceleration",
+      "absenceMode": "Bypass to eligible durable results or authorised recomputation."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "generate-file",
+      "scope": "Enabled workbook, presentation and expanded document output",
+      "rationale": "Generate qualified report file representations from approved result values.",
+      "absenceMode": "Expanded formats unavailable; native CSV/JSON and independently available compatible document modes remain."
+    },
+    {
+      "id": "export",
+      "optional": true,
+      "interface": "discover-files",
+      "scope": "Enabled expanded format discovery",
+      "rationale": "Select available source-compatible format and projection options.",
+      "absenceMode": "Offer only independently supported formats."
+    }
+  ],
+  "relationships": [
+    {
+      "target": "accounting",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Source-owned public cooperation; see canonical record."
+    },
+    {
+      "target": "authentication",
+      "type": "interface-consumption",
+      "interface": "authentication-assertion",
+      "rationale": "Trusted principal and service assurance."
+    },
+    {
+      "target": "identity",
+      "type": "interface-consumption",
+      "interface": "standing-query",
+      "rationale": "Establish current standing and scoped recipient relationships."
+    },
+    {
+      "target": "authorisation",
+      "type": "interface-consumption",
+      "interface": "access-decision",
+      "rationale": "Independent resource and action decisions."
+    },
+    {
+      "target": "clock",
+      "type": "interface-consumption",
+      "rationale": "Interpret effective time, periods, provenance and expiry."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "interface-consumption",
+      "interface": "normalise-error",
+      "rationale": "Use designated source-owned error catalogue and safe projection."
+    },
+    {
+      "target": "logging",
+      "type": "interface-consumption",
+      "interface": "diagnostic-intake",
+      "rationale": "Publish Reporting-owned diagnostic facts; runtime delivery failure is qualified."
+    },
+    {
+      "target": "audit",
+      "type": "interface-consumption",
+      "interface": "evidence-intake",
+      "rationale": "Independent custody for report publication, protected access and release, with required capture and recovery."
+    },
+    {
+      "target": "observability",
+      "type": "interface-consumption",
+      "interface": "signal-intake",
+      "rationale": "Publish measurements and traces."
+    },
+    {
+      "target": "privacy",
+      "type": "interface-consumption",
+      "rationale": "Source and recipient disclosure, rights and retention."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "interface-consumption",
+      "interface": "qualified-constraint",
+      "rationale": "Qualified legal and preservation requirements."
+    },
+    {
+      "target": "subscription",
+      "type": "interface-consumption",
+      "rationale": "Consume authorised allowance/entitlement facts, not access grants."
+    },
+    {
+      "target": "configuration",
+      "type": "interface-consumption",
+      "interface": "effective-settings",
+      "rationale": "Effective validated settings."
+    },
+    {
+      "target": "scheduler",
+      "type": "interface-consumption",
+      "rationale": "Durable task/occurrence registration and dispatch."
+    },
+    {
+      "target": "message-queue",
+      "type": "interface-consumption",
+      "rationale": "Committed event exchange."
+    },
+    {
+      "target": "workflow",
+      "type": "interface-consumption",
+      "interface": "approval-outcome",
+      "rationale": "Independently verifiable completion."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "render-document",
+      "rationale": "Render authorised document representation."
+    },
+    {
+      "target": "rich-text",
+      "type": "interface-consumption",
+      "rationale": "Canonical safe content tree."
+    },
+    {
+      "target": "storage",
+      "type": "interface-consumption",
+      "rationale": "Scoped file storage and technical custody."
+    },
+    {
+      "target": "notifications",
+      "type": "interface-consumption",
+      "rationale": "Notification routing and delivery status."
+    },
+    {
+      "target": "mailer",
+      "type": "interface-consumption",
+      "interface": "mail-dispatch",
+      "rationale": "Qualified outbound transport outcomes."
+    },
+    {
+      "target": "integrations",
+      "type": "interface-consumption",
+      "rationale": "Provider-neutral integration and reconciliation."
+    },
+    {
+      "target": "search",
+      "type": "interface-consumption",
+      "interface": "search-query",
+      "rationale": "Search query contract, not authoritative reporting facts."
+    },
+    {
+      "target": "ui",
+      "type": "interface-consumption",
+      "interface": "component-library",
+      "rationale": "Accessible shared components."
+    },
+    {
+      "target": "theme-manager",
+      "type": "interface-consumption",
+      "interface": "effective-theme",
+      "rationale": "Effective theme semantics."
+    },
+    {
+      "target": "caching",
+      "type": "interface-consumption",
+      "rationale": "Shared eligible derived cache acceleration, not authoritative result storage."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "generate-file",
+      "rationale": "Generate files from authorised derived analytical results."
+    },
+    {
+      "target": "export",
+      "type": "interface-consumption",
+      "interface": "discover-files",
+      "rationale": "Discover qualified output modes and options."
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0002",
+    "ADR-0006",
+    "ADR-0009",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [
+    {
+      "description": "Policy catalogue representation",
+      "reason": "ADR-0018 defines the authority boundary. Reporting specifies the required governed evaluation and completion semantics in §§4–5; the Policy artefact is not yet defined in the catalogue. This is a provider delivery prerequisite, not an unresolved Reporting requirement or permission to bypass governance."
+    }
+  ]
+}
